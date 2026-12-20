@@ -30,7 +30,9 @@ def edit_profile():
         flash("Profile updated successfully.", "success")
         return redirect(url_for("customer.dashboard"))
     return render_template("customer/edit_profile.html", customer=customer)
-    @customer_bp.route("/change-password", methods=["GET", "POST"])
+
+
+@customer_bp.route("/change-password", methods=["GET", "POST"])
 @login_required
 def change_password():
     import os
