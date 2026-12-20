@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - AuthSystem{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h2>Admin Dashboard</h2>
+  <a href="{{ url_for('admin.add_customer') }}" class="btn btn-primary">+ Add Customer</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h5 class="card-title mb-3">Registered Customers</h5>
+    {% if customers %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>ID</th>
+              <th>Username</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in customers %}
+            <tr>
+              <td>{{ c.id }}</td>
+              <td>{{ c.user.username }}</td>
+              <td>{{ c.name }}</td>
+              <td>{{ c.email }}</td>
+              <td>{{ c.phone or "—" }}</td>
+              <td>
+                {% if c.user.is_active_account %}
+                  <span class="badge bg-success">Active</span>
+                {% else %}
+                  <span class="badge bg-secondary">Deactivated</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <a href="{{ url_for('admin.edit_customer', customer_id=c.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+                <form method="POST" action="{{ url_for('admin.toggle_customer_status', customer_id=c.id) }}" class="d-inline">
+                  <button type="submit" class="btn btn-sm {{ 'btn-outline-warning' if c.user.is_active_account else 'btn-outline-success' }}">
+                    {{ 'Deactivate' if c.user.is_active_account else 'Activate' }}
+                  </button>
+                </form>
+                <form method="POST" action="{{ url_for('admin.delete_customer', customer_id=c.id) }}" class="d-inline" onsubmit="return confirm('Delete this customer permanently?');">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted mb-0">No customers yet. Click <strong>+ Add Customer</strong> to create the first account.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
