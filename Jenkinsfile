@@ -48,7 +48,7 @@ pipeline {
 
         stage('Deploy to Render') {
             steps {
-                sh 'curl -fsSL -X POST "$RENDER_DEPLOY_HOOK"'
+                sh 'curl -sS -i -X GET "$RENDER_DEPLOY_HOOK" --fail-with-body'
             }
         }
 
