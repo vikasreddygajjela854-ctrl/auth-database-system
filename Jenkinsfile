@@ -60,7 +60,7 @@ pipeline {
                         sleep 10
                     done
                 '''
-                sh 'cmd.exe /c start "" "$RENDER_APP_URL" || true'
+                sh '/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -Command "Start-Process \'https://auth-database-system.onrender.com\'" || true'
             }
         }
 
