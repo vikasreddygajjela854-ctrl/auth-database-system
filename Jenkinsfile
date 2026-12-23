@@ -6,6 +6,7 @@ pipeline {
         RENDER_DEPLOY_HOOK    = credentials('render-deploy-hook')
         IMAGE_NAME            = "vikasgajjela/auth-database-system"
         IMAGE_TAG             = "latest"
+        RENDER_APP_URL        = "https://auth-database-system.onrender.com"
     }
 
     stages {
@@ -49,6 +50,17 @@ pipeline {
         stage('Deploy to Render') {
             steps {
                 sh 'curl -sS -i -X GET "$RENDER_DEPLOY_HOOK" --fail-with-body'
+                sh '''
+                    echo "Waiting for Render live page to respond..."
+                    for i in $(seq 1 12); do
+                        if curl -fsSL "$RENDER_APP_URL" >/dev/null 2>&1; then
+                            echo "Live on Render: $RENDER_APP_URL"
+                            break
+                        fi
+                        sleep 10
+                    done
+                '''
+                sh 'cmd.exe /c start "" "$RENDER_APP_URL" || true'
             }
         }
 
