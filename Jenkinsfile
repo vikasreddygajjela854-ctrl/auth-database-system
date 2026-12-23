@@ -3,11 +3,18 @@ pipeline {
 
     environment {
         DOCKERHUB_CREDENTIALS = credentials('dockerhub-creds')
-        IMAGE_NAME = "vikasgajjela/auth-database-system"
-        IMAGE_TAG = "latest"
+        RENDER_DEPLOY_HOOK    = credentials('render-deploy-hook')
+        IMAGE_NAME            = "vikasgajjela/auth-database-system"
+        IMAGE_TAG             = "latest"
     }
 
     stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
         stage('Install Dependencies') {
             steps {
                 sh 'pip install --break-system-packages -r requirements.txt || pip install -r requirements.txt'
@@ -16,7 +23,6 @@ pipeline {
 
         stage('Test') {
             steps {
-                sh 'echo "Running tests..."'
                 sh 'python3 -m py_compile app.py || true'
             }
         }
@@ -27,10 +33,22 @@ pipeline {
             }
         }
 
-        stage('Push Docker Image') {
+        stage('Push to Docker Hub') {
             steps {
                 sh 'echo "$DOCKERHUB_CREDENTIALS_PSW" | docker login -u "$DOCKERHUB_CREDENTIALS_USR" --password-stdin'
                 sh "docker push ${IMAGE_NAME}:${IMAGE_TAG}"
+            }
+        }
+
+        stage('Pull from Docker Hub') {
+            steps {
+                sh "docker pull ${IMAGE_NAME}:${IMAGE_TAG}"
+            }
+        }
+
+        stage('Deploy to Render') {
+            steps {
+                sh 'curl -fsSL -X POST "$RENDER_DEPLOY_HOOK"'
             }
         }
 
